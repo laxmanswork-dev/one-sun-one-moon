@@ -27,3 +27,6 @@ build/
 .open-next/
 .dev.vars
 .dev.vars.*
+
+# Unused legacy video drafts, kept locally only (not referenced by the site)
+public/assets/
