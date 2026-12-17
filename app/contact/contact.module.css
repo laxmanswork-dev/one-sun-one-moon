@@ -80,14 +80,3 @@
   font-size: var(--step-4);
   text-transform: uppercase;
 }
-.notice {
-  margin-bottom: 24px;
-  padding: 14px 16px;
-  border-left: 4px solid var(--gold);
-  background: var(--material-sand) var(--sand);
-  font-size: 0.9rem;
-  color: var(--ink);
-}
-.notice a {
-  color: var(--blood);
-}

@@ -1,6 +1,7 @@
 'use client'
 
 import { Component, useEffect, useRef, useState, type ComponentType, type CSSProperties, type ReactNode } from 'react'
+import { MoonGlyph, SunGlyph } from '@/components/brand/Glyphs'
 import { Logo } from '@/components/brand/Logo'
 import { flashAt, intro } from '@/lib/intro'
 import styles from './Intro.module.css'
@@ -210,6 +211,11 @@ export function IntroPlayer() {
           )}
         </div>
         <div className={styles.vignette} />
+        {/* While the film loads: the Moon and the Sun, quietly, if the wait is long enough to notice. */}
+        <div className={styles.loading}>
+          <MoonGlyph />
+          <SunGlyph />
+        </div>
         <p className={styles.title}>
           {/* Word by word, each rising into place in turn, the full stop last. */}
           {intro.title.split(' ').map((word, i) => (

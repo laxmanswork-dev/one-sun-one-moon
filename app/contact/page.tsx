@@ -2,7 +2,6 @@ import type { Metadata } from 'next'
 import { ContactForm } from '@/components/forms/ContactForm'
 import { PageIntro } from '@/components/sections/PageIntro'
 import { JsonLd } from '@/components/seo/JsonLd'
-import { getMailConfig } from '@/lib/mail/send-enquiry'
 import { pageMetadata } from '@/lib/seo/metadata'
 import { breadcrumbJsonLd } from '@/lib/seo/structured-data'
 import { getPublicContact } from '@/lib/site'
@@ -23,7 +22,6 @@ const nextSteps = [
 
 export default function ContactPage() {
   const contact = getPublicContact()
-  const deliveryReady = getMailConfig() !== null
 
   return (
     <>
@@ -82,18 +80,7 @@ export default function ContactPage() {
 
           <div className={styles.formCard}>
             <h2 className={styles.formTitle}>Project enquiry</h2>
-            {!deliveryReady && (
-              <p className={styles.notice} role="note">
-                Our online enquiry inbox is still being connected. If a message cannot be delivered, the form will tell
-                you — it will never show a confirmation for a message that was not sent.
-                {contact.email && (
-                  <>
-                    {' '}
-                    You can always email <a href={`mailto:${contact.email}`}>{contact.email}</a>.
-                  </>
-                )}
-              </p>
-            )}
+            {/* The form hands the enquiry to WhatsApp, so it works whether or not email delivery is set up. */}
             <ContactForm />
           </div>
         </div>

@@ -22,7 +22,8 @@ export const site = {
   pillars: ['Ideas', 'Stories', 'Brands', 'Beyond Borders'] as const,
   promise: 'Marketing for a brighter tomorrow',
   description:
-    'ONE SUN ONE MOON is a digital marketing and creative agency. We turn ideas into stories and stories into business growth — brand identity, websites, social media, performance marketing and campaigns.',
+    // 160 characters at most, so search results show it whole.
+    'ONE SUN ONE MOON is a digital marketing and creative agency. We turn ideas into stories and stories into growth: brand identity, websites, social media and ads.',
   themeColor: '#F4EBDD',
 } as const
 

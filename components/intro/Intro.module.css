@@ -23,6 +23,13 @@
 :global(html:is([data-intro='play'], [data-intro='still'])) .overlay {
   display: block;
 }
+/* The intro keeps the page's scrollbar space reserved, so nothing shifts at the reveal. The browser paints that strip
+   with the page's own background, above the overlay: while the stage is dark it takes the stage's black, not cream. */
+:global(html:is([data-intro='play'], [data-intro='still'])):has(
+  .overlay:is([data-phase='waiting'], [data-phase='film'])
+) {
+  background-color: #000;
+}
 .overlay[data-phase='leaving'] {
   opacity: 0;
   pointer-events: none;
@@ -159,6 +166,54 @@
 .overlay[data-phase='brand'] .vignette,
 .overlay[data-phase='leaving'] .vignette {
   opacity: 0;
+}
+
+/*
+ * The wait before the film, on the stage's black: the brand's Moon and Sun in Desert Cream, faint and breathing in turn.
+ * They come up only once the wait passes 0.8 s, so a quick load never shows them, and leave as the film fades up.
+ */
+.loading {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: flex;
+  gap: clamp(14px, 1.6vw, 20px);
+  color: var(--cream);
+  opacity: 0;
+  transform: translate(-50%, -50%);
+  transition: opacity 0.5s ease;
+  pointer-events: none;
+}
+.loading svg {
+  width: clamp(20px, 2.2vw, 28px);
+  height: auto;
+}
+.overlay[data-phase='waiting'] .loading {
+  opacity: 0.8;
+  transition: opacity 0.9s ease 0.8s;
+}
+/* The page arrives already waiting, and a transition needs a state to start from: this is it. */
+@starting-style {
+  .overlay[data-phase='waiting'] .loading {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .overlay[data-phase='waiting'] .loading svg {
+    animation: loading-breathe 2.4s ease-in-out 0.8s infinite;
+  }
+  .overlay[data-phase='waiting'] .loading svg + svg {
+    animation-delay: 2s;
+  }
+}
+@keyframes loading-breathe {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 1;
+  }
 }
 
 /*
