@@ -1,6 +1,6 @@
 /*
- * The default is a still, swipeable strip: phones, no-motion visitors and browsers without scripts all start from it.
- * The moving reel is layered on top for larger screens where motion is welcome.
+ * The default is a still, swipeable strip: no-motion visitors and browsers without scripts get it.
+ * The moving reel is layered on top wherever motion is welcome, phones included.
  */
 .reel {
   /* 35mm print stock: a near-black base with a faint warm cast, not a flat brown. */
@@ -316,88 +316,86 @@
 
 /* ---- The moving reel ---- */
 @media (prefers-reduced-motion: no-preference) {
-  @media (min-width: 720px) {
-    .strip {
-      --frame: max(280px, 28vw); /* Five frames are always wider than the screen, so the loop never shows a gap. */
-      overflow: hidden;
-    }
-    .repeat {
-      display: flex;
-    }
-    .track {
-      animation: reel-run 8.75s linear infinite reverse;
-    }
-    /* Frames brighten as they pass through the middle of the strip, like film crossing a projector's gate. */
-    .gate {
-      display: block;
-      position: absolute;
-      inset: 0;
-      z-index: 4;
-      pointer-events: none;
-      background:
-        linear-gradient(90deg, rgba(53, 32, 24, 0.5), transparent 20%, transparent 80%, rgba(53, 32, 24, 0.5)),
-        radial-gradient(34% 90% at 50% 50%, rgba(231, 165, 46, 0.1), transparent);
-      animation: reel-gate 1.75s linear infinite;
-    }
-    .controls {
-      display: flex;
-      justify-content: flex-end;
-      margin-top: 6px;
-    }
-    .picture {
-      transition:
-        transform 0.5s var(--ease-out),
-        box-shadow 0.5s var(--ease-out);
-    }
-    .titleText {
-      transition: transform 0.5s var(--ease-out);
-    }
-    .tagline {
-      transition: opacity 0.5s var(--ease-out);
-    }
-    /* The ambient life of each stage. */
-    .bulbGlow {
-      animation: idea-glow 5s ease-in-out infinite;
-    }
-    .floatOne,
-    .floatTwo {
-      animation: idea-float 7s ease-in-out infinite alternate;
-    }
-    .floatTwo {
-      animation-delay: -3.5s;
-    }
-    .typed {
-      border-right: 0.3cqw solid transparent;
-      animation:
-        script-type 11s steps(29, end) infinite,
-        script-cursor 0.9s step-end infinite;
-    }
-    .pushIn {
-      animation: shoot-push 16s ease-in-out infinite alternate;
-    }
-    .recDot {
-      animation: shoot-rec 1.6s step-end infinite;
-    }
-    .flicker {
-      animation: lamp-flicker 6s linear infinite;
-    }
-    .flash {
-      animation: shoot-flash 13s linear infinite;
-    }
-    .clips {
-      animation: cut-run 16s linear infinite;
-    }
-    .playhead {
-      animation: cut-splice 4s linear infinite;
-    }
-    .beam {
-      animation:
-        release-sweep 12s ease-in-out infinite alternate,
-        release-flicker 5s linear infinite;
-    }
-    .screen {
-      animation: screen-flicker 4s linear infinite;
-    }
+  .strip {
+    --frame: max(280px, 28vw); /* Five frames are always wider than the screen, so the loop never shows a gap. */
+    overflow: hidden;
+  }
+  .repeat {
+    display: flex;
+  }
+  .track {
+    animation: reel-run 8.75s linear infinite reverse;
+  }
+  /* Frames brighten as they pass through the middle of the strip, like film crossing a projector's gate. */
+  .gate {
+    display: block;
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    pointer-events: none;
+    background:
+      linear-gradient(90deg, rgba(53, 32, 24, 0.5), transparent 20%, transparent 80%, rgba(53, 32, 24, 0.5)),
+      radial-gradient(34% 90% at 50% 50%, rgba(231, 165, 46, 0.1), transparent);
+    animation: reel-gate 1.75s linear infinite;
+  }
+  .controls {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 6px;
+  }
+  .picture {
+    transition:
+      transform 0.5s var(--ease-out),
+      box-shadow 0.5s var(--ease-out);
+  }
+  .titleText {
+    transition: transform 0.5s var(--ease-out);
+  }
+  .tagline {
+    transition: opacity 0.5s var(--ease-out);
+  }
+  /* The ambient life of each stage. */
+  .bulbGlow {
+    animation: idea-glow 5s ease-in-out infinite;
+  }
+  .floatOne,
+  .floatTwo {
+    animation: idea-float 7s ease-in-out infinite alternate;
+  }
+  .floatTwo {
+    animation-delay: -3.5s;
+  }
+  .typed {
+    border-right: 0.3cqw solid transparent;
+    animation:
+      script-type 11s steps(29, end) infinite,
+      script-cursor 0.9s step-end infinite;
+  }
+  .pushIn {
+    animation: shoot-push 16s ease-in-out infinite alternate;
+  }
+  .recDot {
+    animation: shoot-rec 1.6s step-end infinite;
+  }
+  .flicker {
+    animation: lamp-flicker 6s linear infinite;
+  }
+  .flash {
+    animation: shoot-flash 13s linear infinite;
+  }
+  .clips {
+    animation: cut-run 16s linear infinite;
+  }
+  .playhead {
+    animation: cut-splice 4s linear infinite;
+  }
+  .beam {
+    animation:
+      release-sweep 12s ease-in-out infinite alternate,
+      release-flicker 5s linear infinite;
+  }
+  .screen {
+    animation: screen-flicker 4s linear infinite;
   }
   @media (min-width: 720px) and (hover: hover) {
     .strip:hover .track {
@@ -417,13 +415,19 @@
       opacity: 1;
     }
   }
-  /* Phones keep only the two details that say the most, and leave the rest still. */
+  /*
+   * Phones run the same reel with larger frames, so it runs slower: each frame takes 3 s to cross (1.75 s on larger
+   * screens), long enough to read its title, and the gate's light keeps time with the frames.
+   */
   @media (max-width: 719px) {
-    .bulbGlow {
-      animation: idea-glow 5s ease-in-out infinite;
+    .strip {
+      --frame: 68vw;
     }
-    .recDot {
-      animation: shoot-rec 1.6s step-end infinite;
+    .track {
+      animation-duration: 15s;
+    }
+    .gate {
+      animation-duration: 3s;
     }
   }
 
