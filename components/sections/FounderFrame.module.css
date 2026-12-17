@@ -1,26 +1,20 @@
 .figure {
   display: grid;
-  gap: 12px;
+  /* Room for the frame's shadow on the wall before the caption begins. */
+  gap: 18px;
   min-width: 0;
 }
-/* The reference artwork's proportions; DecoFrame draws its ornament on the same 352 x 550 canvas. */
 .frame {
   position: relative;
-  aspect-ratio: 352 / 550;
 }
-/* The photograph and its border together: the single thing that turns in space. */
+/* The photograph and its frame together: the single thing that turns in space as the section reveals. */
 .object {
-  position: absolute;
-  inset: 0;
+  position: relative;
 }
-/* The artwork's opening: a 2:3 window at x 32-320, y 59-491. */
+/* The photograph's layer inside the frame's opening, with the reveal's light passing over it. */
 .image {
   position: absolute;
-  top: calc(59 / 550 * 100%);
-  left: calc(32 / 352 * 100%);
-  width: calc(288 / 352 * 100%);
-  height: calc(432 / 550 * 100%);
-  overflow: hidden;
+  inset: 0;
 }
 .photo {
   object-fit: cover;
@@ -207,12 +201,16 @@
     visibility: visible;
   }
 }
+/* Centred on the frame's axis. */
 .caption {
   display: grid;
   gap: 2px;
+  justify-items: center;
+  text-align: center;
+  text-shadow: var(--halo);
 }
 .name {
-  color: var(--blood);
+  color: var(--blood-deep);
   font-size: 0.86rem;
   font-weight: 700;
   line-height: 1.4;
@@ -220,9 +218,15 @@
 .role {
   line-height: 1.4;
 }
+/* Tracking also follows the last letter; pulling that space back keeps each line truly centred. */
+.name,
+.role {
+  margin-inline-end: -0.32em;
+}
 @media (max-width: 479px) {
   .name,
   .role {
     letter-spacing: 0.18em;
+    margin-inline-end: -0.18em;
   }
 }

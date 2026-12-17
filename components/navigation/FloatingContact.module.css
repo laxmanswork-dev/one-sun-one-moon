@@ -1,0 +1,67 @@
+/*
+ * Fixed to the bottom-right corner, clear of the phone's home indicator and rounded corners. Sits above the page and its
+ * film grain, but beneath the open mobile menu (150) and the skip link (200).
+ */
+.dock {
+  --size: 50px;
+  position: fixed;
+  right: calc(28px + env(safe-area-inset-right));
+  bottom: calc(28px + env(safe-area-inset-bottom));
+  z-index: 120;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+@media (max-width: 639px) {
+  .dock {
+    --size: 46px;
+  }
+}
+
+/* Small matte discs in the brand's clay reds, with a fine Sun Gold rim and a soft shadow on the wall. */
+.button {
+  display: grid;
+  place-items: center;
+  width: var(--size);
+  height: var(--size);
+  border: 1px solid rgb(231 165 46 / 0.55);
+  border-radius: 50%;
+  color: var(--cream);
+  box-shadow:
+    0 8px 18px -8px rgb(38 23 20 / 0.55),
+    0 1px 2px rgb(38 23 20 / 0.3);
+  transition:
+    transform 0.3s var(--ease-out),
+    box-shadow 0.3s var(--ease-out),
+    border-color 0.3s var(--ease-out);
+}
+.whatsapp {
+  background: var(--material-sienna) var(--sienna);
+}
+.call {
+  background: var(--material-blood) var(--blood);
+}
+.icon {
+  width: 46%;
+  height: 46%;
+}
+.call .icon {
+  width: 42%;
+  height: 42%;
+}
+
+.button:hover {
+  border-color: var(--gold);
+  box-shadow:
+    0 12px 24px -10px rgb(38 23 20 / 0.6),
+    0 2px 4px rgb(38 23 20 / 0.3);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .button:hover {
+    transform: scale(1.06);
+  }
+}
+.button:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 3px;
+}

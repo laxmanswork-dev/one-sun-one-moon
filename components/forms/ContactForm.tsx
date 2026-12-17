@@ -11,41 +11,27 @@ import {
   type ContactErrors,
   type ContactField,
 } from '@/lib/validation/contact'
+import { enquiryWhatsAppUrl } from '@/lib/whatsapp-enquiry'
 import styles from './ContactForm.module.css'
 
 type Status =
   | { kind: 'idle' }
-  | { kind: 'submitting' }
-  | { kind: 'success' }
+  /** The enquiry has been handed to WhatsApp; whatsappUrl reopens it if the app did not open. */
+  | { kind: 'success'; whatsappUrl: string }
   | {
       kind: 'error'
       message: string
-      offline?: boolean
       /** Field errors take focus instead of the summary. */ fieldErrors?: boolean
     }
 
-const serverMessages: Record<string, string> = {
-  invalid: 'Some details need another look — see the highlighted fields.',
-  too_fast: 'That was quick! Please take a moment to check your details, then send again.',
-  rate_limited: 'We have received several messages from you in a short time. Please wait a few minutes and try again.',
-  too_large: 'Your message is too long. Please shorten it and try again.',
-  forbidden: 'This form can only be sent from onesunonemoon.in. Please reload the page and try again.',
-  not_configured: 'Online enquiries are not connected yet, so your message has not been sent.',
-  delivery_failed: 'We could not deliver your message just now. Nothing was sent — please try again shortly.',
-}
-
-export function ContactForm({
-  defaultService,
-  fallbackEmail,
-}: {
-  defaultService?: string
-  /** Shown when online delivery is unavailable. Only a verified address. */
-  fallbackEmail?: string | null
-}) {
+/**
+ * The project enquiry form. Once the details pass their checks, sending opens a WhatsApp chat with ONE SUN ONE MOON
+ * with the whole enquiry already written out, so the visitor only has to press send.
+ */
+export function ContactForm({ defaultService }: { defaultService?: string }) {
   const id = useId()
   const formRef = useRef<HTMLFormElement>(null)
   const statusRef = useRef<HTMLDivElement>(null)
-  const startedAt = useRef(0)
   const [errors, setErrors] = useState<ContactErrors>({})
   const [status, setStatus] = useState<Status>({ kind: 'idle' })
   const [messageLength, setMessageLength] = useState(0)
@@ -53,7 +39,6 @@ export function ContactForm({
   const serviceRef = useRef<HTMLSelectElement>(null)
 
   useEffect(() => {
-    startedAt.current = Date.now()
     // Pre-select the service when arriving from a "Enquire about …" link (?service=…).
     const requested = new URLSearchParams(window.location.search).get('service')
     if (requested && serviceRef.current && (serviceChoices as readonly string[]).includes(requested)) {
@@ -71,9 +56,8 @@ export function ContactForm({
     if (first) formRef.current?.querySelector<HTMLElement>(`[name="${first}"]`)?.focus()
   }
 
-  async function onSubmit(event: FormEvent<HTMLFormElement>) {
+  function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (status.kind === 'submitting') return
     const form = event.currentTarget
     const raw = Object.fromEntries(new FormData(form)) as Record<string, string>
 
@@ -89,39 +73,15 @@ export function ContactForm({
       return
     }
     setErrors({})
-    setStatus({ kind: 'submitting' })
+    // Honeypot: real visitors never see or fill this field; a bot that does gets nowhere.
+    if (raw.website) return
 
-    try {
-      const res = await fetch('/api/contact', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...check.data, website: raw.website ?? '', startedAt: startedAt.current }),
-      })
-      const body = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string; fields?: ContactErrors }
-      if (res.ok && body.ok) {
-        setStatus({ kind: 'success' })
-        form.reset()
-        setMessageLength(0)
-      } else {
-        if (body.fields) {
-          setErrors(body.fields)
-          focusFirstError(body.fields)
-        }
-        setStatus({
-          kind: 'error',
-          message:
-            serverMessages[body.error ?? ''] ?? 'Something went wrong and your message was not sent. Please try again.',
-          offline: body.error === 'not_configured' || body.error === 'delivery_failed',
-          fieldErrors: Boolean(body.fields),
-        })
-      }
-    } catch {
-      setStatus({
-        kind: 'error',
-        message: 'We could not reach the server — check your connection. Your message has not been sent.',
-        offline: true,
-      })
-    }
+    const whatsappUrl = enquiryWhatsAppUrl(check.data)
+    // Opened straight from the visitor's click, so browsers treat it as their own action rather than a popup.
+    window.open(whatsappUrl, '_blank', 'noopener,noreferrer')
+    setStatus({ kind: 'success', whatsappUrl })
+    form.reset()
+    setMessageLength(0)
   }
 
   useEffect(() => {
@@ -131,19 +91,22 @@ export function ContactForm({
   if (status.kind === 'success') {
     return (
       <div ref={statusRef} className={styles.success} role="status" tabIndex={-1}>
-        <p className={`display ${styles.successTitle}`}>Message received.</p>
+        <p className={`display ${styles.successTitle}`}>Almost there.</p>
         <p>
-          Thank you — your enquiry has been delivered to our team. We read every message and will reply to the email
-          address you gave us.
+          Your enquiry is written out in WhatsApp, ready to go. Press send there and it comes straight to our team. If
+          WhatsApp did not open, use the button below.
         </p>
-        <button type="button" className={buttonClass('secondary')} onClick={() => setStatus({ kind: 'idle' })}>
-          Send another enquiry
-        </button>
+        <div className={styles.successActions}>
+          <a className={buttonClass('primary')} href={status.whatsappUrl} target="_blank" rel="noopener noreferrer">
+            Open WhatsApp<span className="visually-hidden"> (opens in a new tab)</span>
+          </a>
+          <button type="button" className={buttonClass('secondary')} onClick={() => setStatus({ kind: 'idle' })}>
+            Start a new enquiry
+          </button>
+        </div>
       </div>
     )
   }
-
-  const submitting = status.kind === 'submitting'
 
   return (
     <form ref={formRef} className={styles.form} onSubmit={onSubmit} noValidate aria-describedby={`${id}-required`}>
@@ -321,17 +284,12 @@ export function ContactForm({
       </div>
 
       <div className={styles.actions}>
-        <button type="submit" className={buttonClass('primary')} disabled={submitting} aria-disabled={submitting}>
-          {submitting ? (
-            <>
-              <span className={styles.spinner} aria-hidden="true" /> Sending…
-            </>
-          ) : (
-            'Send enquiry'
-          )}
+        <button type="submit" className={buttonClass('primary')}>
+          Send enquiry
         </button>
         <p className={styles.privacy}>
-          We use your details only to reply to this enquiry. See our <Link href="/privacy">Privacy Policy</Link>.
+          Your enquiry opens in WhatsApp, ready to send. We use your details only to reply to it. See our{' '}
+          <Link href="/privacy">Privacy Policy</Link>.
         </p>
       </div>
 
@@ -339,11 +297,6 @@ export function ContactForm({
         {status.kind === 'error' && (
           <div className={styles.error}>
             <p>{status.message}</p>
-            {status.offline && fallbackEmail && (
-              <p>
-                You can also email us directly at <a href={`mailto:${fallbackEmail}`}>{fallbackEmail}</a>.
-              </p>
-            )}
           </div>
         )}
       </div>

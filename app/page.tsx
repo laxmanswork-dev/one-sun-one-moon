@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { Intro } from '@/components/intro/Intro'
 import { Hero } from '@/components/sections/Hero'
 import { OurServices } from '@/components/sections/OurServices'
 import { PillarsBand } from '@/components/sections/PillarsBand'
@@ -15,6 +16,7 @@ export const metadata: Metadata = {
 export default function HomePage() {
   return (
     <>
+      <Intro />
       <Hero />
       <PillarsBand />
       <StoryIntro />

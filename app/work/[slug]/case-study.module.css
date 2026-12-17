@@ -177,7 +177,7 @@
   max-width: 44em;
   padding: 18px 20px;
   border-left: 4px solid var(--gold);
-  background: var(--ivory);
+  background: var(--material-ivory) var(--ivory);
   color: var(--ink-muted);
 }
 
@@ -211,7 +211,9 @@
 
 .next {
   padding-block: clamp(72px, 10vw, 140px);
-  background: radial-gradient(60% 80% at 90% 100%, rgba(231, 165, 46, 0.25), transparent 70%), var(--espresso);
+  background:
+    var(--material-espresso), radial-gradient(60% 80% at 90% 100%, rgba(231, 165, 46, 0.25), transparent 70%),
+    var(--espresso);
   color: var(--cream);
 }
 .next :global(.eyebrow) {

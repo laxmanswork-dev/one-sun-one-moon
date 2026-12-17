@@ -24,7 +24,7 @@
   flex-direction: column;
   gap: 14px;
   padding: clamp(24px, 3vw, 40px);
-  background: var(--ivory);
+  background: var(--material-ivory) var(--ivory);
   transition: background-color 0.4s var(--ease-out);
 }
 .card::before {

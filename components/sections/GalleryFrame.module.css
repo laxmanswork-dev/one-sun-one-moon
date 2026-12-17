@@ -1,0 +1,75 @@
+/*
+ * The frame as a physical object mounted on the wall. Its shadow falls down and to the right, away from the light: a
+ * faint occlusion line all round where the frame's edge meets the plaster, a tight contact shadow beneath it, a close
+ * soft shadow and a broad ambient one. On hover it lifts 2px off the wall: the occlusion and contact shadows fade, the
+ * others lengthen and soften, and all of it eases back on leaving.
+ */
+.root {
+  position: relative;
+  width: 100%;
+  background: rgb(40 30 19);
+  box-shadow:
+    0 0 0 0.5px rgb(54 36 18 / 0.22),
+    0 1px 1.5px rgb(30 18 8 / 0.38),
+    1.5px 5px 8px -2px rgb(43 24 8 / 0.26),
+    8px 24px 36px -12px rgb(43 24 8 / 0.4);
+}
+.window {
+  position: absolute;
+  overflow: hidden;
+  background: rgb(40 30 19);
+}
+.metal {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/*
+ * The light's response: a faint, warm reflection centred on the pointer (--px / --py, set by an ancestor), masked to
+ * the bronze band alone (the frame's box less its padding box, inset by exactly the band's width), so it never falls
+ * on the photograph.
+ */
+.sheen {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle at calc(var(--px, 0.5) * 100%) calc(var(--py, 0.5) * 100%),
+    rgb(255 240 208 / 0.34),
+    rgb(255 240 208 / 0) 34%
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  mix-blend-mode: soft-light;
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .root {
+    transition:
+      transform 0.9s var(--ease-out),
+      box-shadow 0.9s var(--ease-out);
+  }
+  .root:hover {
+    transform: translateY(-2px);
+    box-shadow:
+      0 0 0 0.5px rgb(54 36 18 / 0.08),
+      0 1px 1.5px rgb(30 18 8 / 0),
+      2px 7px 11px -3px rgb(43 24 8 / 0.24),
+      9px 29px 42px -13px rgb(43 24 8 / 0.42);
+  }
+  .sheen {
+    transition: opacity 0.9s var(--ease-out);
+  }
+  .root:hover .sheen {
+    opacity: 1;
+  }
+}

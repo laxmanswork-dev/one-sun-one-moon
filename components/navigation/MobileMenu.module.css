@@ -46,7 +46,7 @@
   flex-direction: column;
   padding: 20px var(--gutter) max(28px, env(safe-area-inset-bottom));
   background:
-    radial-gradient(90% 50% at 85% 100%, rgba(231, 165, 46, 0.28), transparent 70%),
+    var(--material-espresso), radial-gradient(90% 50% at 85% 100%, rgba(231, 165, 46, 0.28), transparent 70%),
     linear-gradient(180deg, var(--espresso) 0%, #3a1d16 100%);
   color: var(--cream);
   overflow-y: auto;

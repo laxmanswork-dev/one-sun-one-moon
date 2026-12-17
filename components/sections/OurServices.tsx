@@ -2,7 +2,15 @@ import type { CSSProperties, ReactNode } from 'react'
 import { FilmStrip } from './FilmStrip'
 import { InView } from './InView'
 import styles from './OurServices.module.css'
-import { BeyondArch, ConstructionSheet, OrbitLine, PosterFrame, PosterMoon, PosterSun, Trajectory } from './ServiceArt'
+import {
+  BeyondArch,
+  CelestialChart,
+  ConstructionSheet,
+  PosterFrame,
+  PosterMoon,
+  PosterSun,
+  Trajectory,
+} from './ServiceArt'
 
 const d = (delay: number) => ({ '--d': `${delay}s` }) as CSSProperties
 
@@ -35,10 +43,13 @@ export function OurServices() {
           <p className={`eyebrow ${styles.rise}`}>What we bring to the table</p>
           <h2 id="our-services-title" className={`display ${styles.introTitle}`}>
             <Line delay={0.15}>
-              <span className="fire-text">Five disciplines.</span>
+              <span>Five disciplines.</span>
             </Line>
             <Line delay={0.3}>
-              <span className="fire-text">One creative force.</span>
+              {/* The secondary headline, on two deliberate lines. */}
+              <span className={styles.introSub}>
+                <span>From first thought</span> <span>to final detail.</span>
+              </span>
             </Line>
           </h2>
         </div>
@@ -46,7 +57,7 @@ export function OurServices() {
           From the first spark of an idea to the moment it reaches the world, we bring strategy, creativity and
           execution together to move brands forward.
         </p>
-        <OrbitLine />
+        <CelestialChart />
       </InView>
 
       {/* I: a large editorial opening */}

@@ -139,7 +139,7 @@
 }
 
 .close {
-  background: var(--sand);
+  background: var(--material-sand) var(--sand);
 }
 .closeTitle {
   font-size: var(--step-5);

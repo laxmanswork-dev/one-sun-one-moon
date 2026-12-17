@@ -9,9 +9,11 @@ const config = defineCloudflareConfig({
   enableCacheInterception: true,
 })
 
-export default {
+const openNextConfig = {
   ...config,
   // `npm run build` is the OpenNext build itself (so Cloudflare's default build step
   // produces .open-next/); the adapter runs the plain Next.js build through this script.
   buildCommand: 'npm run build:next',
 }
+
+export default openNextConfig

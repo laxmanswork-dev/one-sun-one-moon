@@ -46,23 +46,139 @@ function Corners({ width, height, children }: { width: number; height: number; c
   )
 }
 
-/** The long orbit joining the sun to the moon, under the section introduction. */
-export function OrbitLine() {
+/*
+ * The ecliptic chart closing the section introduction: a page from a celestial atlas. The sun rises on the ecliptic
+ * (its path, drawn as the desert horizon) and the moon rides its own path, tilted against it and crossing at two
+ * nodes, as it really does. A graduated scale, a compass arc measuring sun to moon, and one inclination mark at a node
+ * are the only construction details. Proportions and ray lengths are set by hand, not generated evenly.
+ */
+type ChartLayout = {
+  width: number
+  sunX: number
+  moonX: number
+  /** Where the moon's path crosses the ecliptic: the first node is the sun, where the two paths meet. */
+  nodes: [number, number]
+  /** The graduated scale runs from here to the right-hand end. */
+  scaleStart: number
+  /** An earlier node, if one falls inside the chart, carries the inclination mark. */
+  inclinationAt?: number
+}
+
+const CHART_H = 132
+const ECLIPTIC_Y = 92
+const LUNAR_AMPLITUDE = 26
+// Hand-set ray lengths, low on the left horizon to low on the right: uneven on purpose.
+const RAYS = [7, 11, 6, 14, 8, 10, 6, 19, 7, 12, 8, 15, 6, 10, 7, 12, 5]
+
+const lunarY = (x: number, [n1, n2]: [number, number]) =>
+  ECLIPTIC_Y - LUNAR_AMPLITUDE * Math.sin((Math.PI * (x - n1)) / (n2 - n1))
+
+function ChartArt({ width, sunX, moonX, nodes, scaleStart, inclinationAt }: ChartLayout) {
+  const sunR = 13
+  const ringR = 20.5
+  const lunar = Array.from({ length: Math.ceil(width / 8) + 1 }, (_, i) => {
+    const x = Math.min(i * 8, width)
+    return `${i ? 'L' : 'M'}${n(x)} ${n(lunarY(x, nodes))}`
+  }).join('')
+  const moonY = lunarY(moonX, nodes)
+  // The compass arc: centred on the sun, through the moon, a short sweep either side.
+  const dist = Math.hypot(moonX - sunX, moonY - ECLIPTIC_Y)
+  const moonAngle = Math.atan2(moonY - ECLIPTIC_Y, moonX - sunX)
+  const arcAt = (angle: number) => `${n(sunX + dist * Math.cos(angle))} ${n(ECLIPTIC_Y + dist * Math.sin(angle))}`
+  const sweep = 0.16
+  // Rays above the horizon only, from 9 degrees up on the left round to 9 degrees up on the right.
+  const rays = RAYS.map((len, i) => {
+    const angle = Math.PI + 0.16 + (i * (Math.PI - 0.32)) / (RAYS.length - 1)
+    const [c, sn] = [Math.cos(angle), Math.sin(angle)]
+    const from = ringR + 5
+    const to = from + len * 1.3
+    return `M${n(sunX + from * c)} ${n(ECLIPTIC_Y + from * sn)}L${n(sunX + to * c)} ${n(ECLIPTIC_Y + to * sn)}`
+  }).join('')
+  // A graduated scale hanging under the far end of the ecliptic: every 3rd tick longer, every 6th longest.
+  const scale = Array.from({ length: Math.floor((width - scaleStart) / 11) + 1 }, (_, i) => {
+    const x = n(scaleStart + i * 11)
+    const len = i % 6 === 0 ? 11 : i % 3 === 0 ? 6.5 : 3.5
+    return `M${x} ${ECLIPTIC_Y + 1.5}V${ECLIPTIC_Y + 1.5 + len}`
+  }).join('')
+  // Inclination mark at a node: a small arc from the ecliptic down to the moon's path.
+  const incl = Math.atan((LUNAR_AMPLITUDE * Math.PI) / (nodes[1] - nodes[0]))
+  const ir = 58
+  const clipId = `chart-horizon-${width}`
+
   return (
-    <svg className={styles.orbit} viewBox="0 0 1320 120" aria-hidden="true">
-      <g className={styles.draw} style={d(0.5)}>
-        <path pathLength={1} d="M52 92C330 12 990 12 1268 92" />
-        <path pathLength={1} className={styles.fineLine} d="M52 104C330 40 990 40 1268 104" />
+    <>
+      <defs>
+        <clipPath id={clipId}>
+          <rect x="0" y="0" width={width} height={ECLIPTIC_Y} />
+        </clipPath>
+      </defs>
+      {/* The ecliptic, with a hand's slight sag, and its scale. */}
+      <g className={styles.draw} style={d(0.3)}>
+        <path
+          pathLength={1}
+          d={`M0 ${ECLIPTIC_Y + 0.4}Q${width * 0.55} ${ECLIPTIC_Y - 0.9} ${width} ${ECLIPTIC_Y + 0.3}`}
+        />
       </g>
-      <g className={styles.rise} style={d(0.4)}>
-        <circle className={styles.goldFill} cx="30" cy="98" r="15" />
-        <circle cx="30" cy="98" r="22" />
+      <path className={`${styles.rise} ${styles.hairline}`} style={d(0.5)} d={scale} />
+      {/* The moon's path, crossing the ecliptic at its two nodes. */}
+      <g className={`${styles.draw} ${styles.lunarPath}`} style={{ ...d(0.7), '--dur': '1.8s' } as CSSProperties}>
+        <path pathLength={1} d={lunar} />
       </g>
-      <path className={`${styles.rise} ${styles.siennaFill}`} style={d(1.5)} d={crescent(1290, 98, 20, 16.5, -6, -2)} />
-      <g className={`${styles.rise} ${styles.fineLine}`} style={d(1.1)}>
-        <path d="M660 22V52M330 40V58M990 40V58" />
+      {inclinationAt !== undefined && (
+        <path
+          className={`${styles.rise} ${styles.lunarPath} ${styles.hairline}`}
+          style={d(1.4)}
+          d={`M${inclinationAt + ir} ${ECLIPTIC_Y}A${ir} ${ir} 0 0 1 ${n(inclinationAt + ir * Math.cos(incl))} ${n(ECLIPTIC_Y + ir * Math.sin(incl))}`}
+        />
+      )}
+      {/* The compass arc measuring sun to moon. */}
+      <path
+        className={`${styles.rise} ${styles.hairline}`}
+        style={d(1.2)}
+        strokeDasharray="2 3"
+        d={`M${arcAt(moonAngle - sweep)}A${n(dist)} ${n(dist)} 0 0 1 ${arcAt(moonAngle + sweep)}`}
+      />
+      {/* The sun, rising on the horizon. */}
+      <g className={styles.rise} style={d(0.9)} clipPath={`url(#${clipId})`}>
+        <circle className={styles.goldFill} cx={sunX} cy={ECLIPTIC_Y} r={sunR} />
+        <circle cx={sunX} cy={ECLIPTIC_Y} r={ringR} />
+        <path className={styles.hairline} d={rays} />
       </g>
-    </svg>
+      {/* The moon on its path: the lit crescent, and the dark limb drawn as a ghost. */}
+      <g className={styles.rise} style={d(1.6)}>
+        <circle className={`${styles.hairline} ${styles.lunarPath}`} cx={moonX} cy={n(moonY)} r="12" opacity="0.55" />
+        <path className={styles.siennaFill} d={crescent(moonX, moonY, 12, 10, 5.2, -3)} />
+      </g>
+    </>
+  )
+}
+
+// Wide: the sun sits on the paragraph column's left edge (7fr / 5fr grid), the moon at the height of its path.
+const CHART_WIDE: ChartLayout = {
+  width: 1320,
+  sunX: 810,
+  moonX: 1145,
+  nodes: [810, 1480],
+  scaleStart: 1232,
+  inclinationAt: 140,
+}
+const CHART_NARROW: ChartLayout = { width: 640, sunX: 214, moonX: 449, nodes: [214, 684], scaleStart: 556 }
+const CHART_SMALL: ChartLayout = { width: 440, sunX: 132, moonX: 318, nodes: [132, 504], scaleStart: 382 }
+
+/** The section introduction's closing chart, composed three ways: wide (sun on the paragraph column), tablet, phone. */
+export function CelestialChart() {
+  return (
+    <div className={styles.chart}>
+      <svg className={styles.chartWide} viewBox={`0 0 ${CHART_WIDE.width} ${CHART_H}`} aria-hidden="true">
+        <ChartArt {...CHART_WIDE} />
+      </svg>
+      <svg className={styles.chartNarrow} viewBox={`0 0 ${CHART_NARROW.width} ${CHART_H}`} aria-hidden="true">
+        <ChartArt {...CHART_NARROW} />
+      </svg>
+      <svg className={styles.chartSmall} viewBox={`0 0 ${CHART_SMALL.width} ${CHART_H}`} aria-hidden="true">
+        <ChartArt {...CHART_SMALL} />
+      </svg>
+    </div>
   )
 }
 

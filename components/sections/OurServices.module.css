@@ -15,7 +15,13 @@
   display: flex;
   align-items: baseline;
   gap: 1em;
-  color: var(--blood);
+  color: var(--blood-deep);
+  text-shadow: var(--halo);
+}
+/* Small labels over the video carry the same soft halo. */
+.intro .eyebrow,
+.section > * .eyebrow {
+  text-shadow: var(--halo);
 }
 .numeral {
   font-size: 1.5em;
@@ -37,23 +43,78 @@
   gap: clamp(24px, 3vw, 40px);
   padding-block: var(--chapter) clamp(24px, 3vw, 48px);
 }
+/*
+ * The heading is sized from its own column (the head is a container), so
+ * "FIVE DISCIPLINES." always spans the column exactly and never overflows.
+ */
+.introHead {
+  container-type: inline-size;
+}
+/* The same deep burnt red as the chapter headings ("Give your brand a soul."). */
 .introTitle {
+  color: var(--blood);
   margin-top: var(--label-gap);
-  font-size: clamp(3.1rem, 1.2rem + 8.4vw, 8.4rem);
+  font-size: min(15.2cqi, 8.4rem);
+}
+/*
+ * The secondary headline: the same face and fire, set at about half the size,
+ * a little lighter and wider, lightly tracked, on two deliberate lines.
+ */
+.introSub {
+  display: block;
+  margin-top: 0.36em;
+  /* Larger, but never wider than the column: "FROM FIRST THOUGHT" is about 9.1em. */
+  font-size: min(0.77em, 100cqi / 9.3);
+  font-variation-settings: 'wdth' 72;
+  font-weight: 800;
+  letter-spacing: 0.008em;
+  line-height: 0.96;
+}
+.introSub > span {
+  display: block;
 }
 .introCopy {
   max-width: 34em;
-  font-size: var(--step-1);
-  line-height: 1.55;
+  font-size: clamp(1.3rem, 1.12rem + 0.6vw, 1.6rem);
+  line-height: 1.5;
   color: var(--ink-muted);
 }
-.orbit {
+/* The closing ecliptic chart: engraved hairlines in antique gold, the moon's path in Burnt Sienna. */
+.chart {
+  margin-top: clamp(8px, 2vw, 28px);
+}
+.chart svg {
+  display: block;
   width: 100%;
   height: auto;
   overflow: visible;
   fill: none;
   stroke: var(--antique);
-  stroke-width: 1.5;
+  stroke-width: 1.1;
+  stroke-linecap: round;
+}
+.chart svg * {
+  vector-effect: non-scaling-stroke;
+}
+.chart .hairline {
+  stroke-width: 0.8;
+}
+.chart .lunarPath {
+  stroke: var(--sienna);
+  stroke-width: 0.9;
+}
+/* One composition shows at a time: phone below 600px, tablet to 959px, wide from 960px. */
+.chartWide,
+.chartNarrow {
+  display: none !important;
+}
+@media (min-width: 600px) {
+  .chartSmall {
+    display: none !important;
+  }
+  .chartNarrow {
+    display: block !important;
+  }
 }
 
 /* Shared artwork fills and line weights */
@@ -220,7 +281,8 @@
 /* ---- IV. Advertising: a poster beside a short column ---- */
 .campaign {
   padding-block: var(--chapter);
-  background: var(--sand);
+  /* No fill of its own, so the site background video shows clearly behind this chapter. */
+  background: none;
 }
 .campaignGrid {
   display: grid;
@@ -263,7 +325,7 @@
   width: min(100%, 640px);
   justify-self: center;
   aspect-ratio: 4 / 5;
-  background: var(--blood);
+  background: var(--material-blood-clay) var(--blood);
   color: var(--cream);
 }
 .posterFrame {
@@ -359,8 +421,27 @@
 }
 
 @media (min-width: 960px) {
+  /* Introduction: heading on the left, the paragraph in its own column, set on the heading's last line. */
+  .intro {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    column-gap: clamp(48px, 6vw, 112px);
+    align-items: end;
+  }
+  .introSub {
+    font-size: min(0.69em, 100cqi / 9.3);
+  }
   .introCopy {
-    justify-self: end;
+    max-width: 26em;
+    margin-bottom: 0.2em;
+  }
+  .chart {
+    grid-column: 1 / -1;
+  }
+  .chartWide {
+    display: block !important;
+  }
+  .chartNarrow {
+    display: none !important;
   }
   .brandGrid {
     grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);

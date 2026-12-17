@@ -85,7 +85,8 @@ export function SiteFooter() {
         </div>
       </div>
 
-      <div className={`container ${styles.bottom}`}>
+      {/* The floating contact buttons rise above this row rather than cover its links. */}
+      <div className={`container ${styles.bottom}`} data-floating-clear>
         <p>
           © {year} {site.legalName}. All rights reserved.
         </p>

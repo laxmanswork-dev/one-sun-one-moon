@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { createRateLimiter } from '@/lib/security/rate-limit'
-import { filledByHuman, isAllowedOrigin, MIN_FILL_MS } from '@/lib/security/request'
+import { clientIp, filledByHuman, isAllowedOrigin, MIN_FILL_MS } from '@/lib/security/request'
 
 describe('rate limiter', () => {
   it('allows up to the limit within a window, then blocks with a retry time', () => {
@@ -25,6 +25,21 @@ describe('rate limiter', () => {
     for (const k of ['a', 'b', 'c', 'd', 'e']) limiter.check(k, 0)
     // "a" was evicted, so it is allowed again
     expect(limiter.check('a', 1).allowed).toBe(true)
+  })
+})
+
+describe('client IP', () => {
+  it('prefers the address Cloudflare sets over anything the client sent', () => {
+    const headers = new Headers({ 'cf-connecting-ip': '203.0.113.7', 'x-forwarded-for': '9.9.9.9, 203.0.113.7' })
+    expect(clientIp(headers)).toBe('203.0.113.7')
+  })
+
+  it('ignores a forged first X-Forwarded-For entry', () => {
+    expect(clientIp(new Headers({ 'x-forwarded-for': '9.9.9.9, 198.51.100.4' }))).toBe('198.51.100.4')
+  })
+
+  it('falls back to unknown without proxy headers', () => {
+    expect(clientIp(new Headers())).toBe('unknown')
   })
 })
 

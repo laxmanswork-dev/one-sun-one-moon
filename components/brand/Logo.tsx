@@ -21,7 +21,8 @@ export function Logo({ size = 'md', className }: { size?: 'sm' | 'md' | 'lg'; cl
         <MoonGlyph className={styles.moon} />
         <span className={styles.word}>ONE SUN</span>
         <SunGlyph className={styles.sun} />
-      </span>
+      </span>{' '}
+      {/* The space keeps the two lines apart in the text assistive technology compares against the label. */}
       <span className={styles.word} aria-hidden="true">
         ONE MOON
       </span>

@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next'
 import { Archivo, Libre_Baskerville, Sora } from 'next/font/google'
+import { FloatingContact } from '@/components/navigation/FloatingContact'
 import { SiteFooter } from '@/components/navigation/SiteFooter'
 import { SiteHeader } from '@/components/navigation/SiteHeader'
 import { JsonLd } from '@/components/seo/JsonLd'
@@ -46,7 +47,12 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en-IN" className={`${archivo.variable} ${sora.variable} ${baskerville.variable}`}>
+    // suppressHydrationWarning: the homepage intro marks <html data-intro> before React loads (see components/intro/Intro).
+    <html
+      lang="en-IN"
+      className={`${archivo.variable} ${sora.variable} ${baskerville.variable}`}
+      suppressHydrationWarning
+    >
       <body>
         <a className="skip-link" href="#main">
           Skip to content
@@ -56,6 +62,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           {children}
         </main>
         <SiteFooter />
+        <FloatingContact />
         <JsonLd data={organizationJsonLd()} />
       </body>
     </html>

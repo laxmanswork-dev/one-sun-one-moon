@@ -11,6 +11,15 @@ export function PillarsBand() {
   return (
     <div className={styles.band}>
       <p className="visually-hidden">{phrases.join('. ')}.</p>
+      {/* The ornaments' aged-brass stroke, defined once and shared by every panel. In each panel's own coordinates,
+          so the light falls the same way on all of them. */}
+      <svg className={styles.defs} aria-hidden="true" focusable="false">
+        <linearGradient id="ribbon-brass" gradientUnits="userSpaceOnUse" x1="0" y1="41" x2="0" y2="429">
+          <stop offset="0" stopColor="#e4b45f" />
+          <stop offset="0.5" stopColor="#cf963c" />
+          <stop offset="1" stopColor="#a9742c" />
+        </linearGradient>
+      </svg>
       <div className={styles.track} aria-hidden="true">
         {[0, 1].map((copy) => (
           <ul key={copy} className={styles.list}>

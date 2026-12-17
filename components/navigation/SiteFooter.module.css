@@ -1,7 +1,7 @@
 .footer {
   position: relative;
   background:
-    radial-gradient(70% 60% at 80% 0%, rgba(231, 165, 46, 0.16), transparent 70%),
+    var(--material-espresso), radial-gradient(70% 60% at 80% 0%, rgba(231, 165, 46, 0.16), transparent 70%),
     linear-gradient(180deg, #2c1a16 0%, var(--espresso) 100%);
   color: var(--cream);
   overflow: hidden;

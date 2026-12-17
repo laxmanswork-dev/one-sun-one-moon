@@ -3,7 +3,7 @@
   overflow: hidden;
   isolation: isolate;
   background:
-    radial-gradient(60% 50% at 50% 110%, rgba(185, 74, 36, 0.55), transparent 70%),
+    var(--material-espresso), radial-gradient(60% 50% at 50% 110%, rgba(185, 74, 36, 0.55), transparent 70%),
     radial-gradient(40% 30% at 15% 10%, rgba(244, 235, 221, 0.08), transparent 70%),
     linear-gradient(180deg, #1c100d 0%, var(--espresso) 55%, #3b1a12 100%);
   color: var(--cream);

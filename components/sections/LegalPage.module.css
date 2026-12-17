@@ -3,6 +3,6 @@
   margin-bottom: 40px;
   padding: 16px 18px;
   border-left: 4px solid var(--gold);
-  background: var(--sand);
+  background: var(--material-sand) var(--sand);
   font-size: 0.92rem;
 }

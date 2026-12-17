@@ -1,46 +1,46 @@
-import { ButtonLink } from '@/components/ui/Button'
 import { founders } from '@/lib/founders'
 import { FounderFrame } from './FounderFrame'
 import styles from './StoryIntro.module.css'
 import { SunriseReveal } from './SunriseReveal'
 
-/** "Two minds. One vision." — introduces the two founders and how the agency began. */
+/**
+ * The founders' introduction, in their own words. One headline in two statements: how it began, then the
+ * decision. Line breaks are set by hand so the headline reads the same at every width.
+ */
 export function StoryIntro() {
   return (
     <SunriseReveal className={styles.section} aria-labelledby="story-title">
       <div className={`container ${styles.grid}`}>
-        <header className={styles.headline}>
-          <p className="eyebrow" data-sunrise="1">
-            The people behind the vision
+        <div className={styles.copy}>
+          <p className={`eyebrow ${styles.kicker}`} data-sunrise="1">
+            About us
           </p>
-          <h2 id="story-title" className={`display fire-text ${styles.title}`} data-sunrise="2">
-            Two minds.
-            <br />
-            One vision.
+          <h2 id="story-title" className={`display ${styles.title}`}>
+            <span className={styles.began} data-sunrise="2">
+              It began with
+              <br />
+              an idea.
+            </span>{' '}
+            {/* The site's heading fire, one gradient per line, exactly as in the Five Disciplines heading. */}
+            <span className={styles.decided} data-sunrise="2">
+              <span className={styles.line}>
+                <span className="fire-text">We decided</span>
+              </span>
+              <span className={styles.line}>
+                <span className="fire-text">to build it.</span>
+              </span>
+            </span>
           </h2>
-        </header>
+          <p className={styles.paragraph} data-sunrise="5">
+            We&rsquo;re Laxman and Mathivel. We had ideas, plenty of conversations, and a feeling that it was time to
+            build something of our own. So we took the first step. This is where ONE&nbsp;SUN ONE&nbsp;MOON begins.
+          </p>
+        </div>
 
         <div className={styles.frames}>
           {founders.map((founder) => (
             <FounderFrame key={founder.name} role="Co-Founder" {...founder} />
           ))}
-        </div>
-
-        <div className={styles.story}>
-          <h3 className={`display ${styles.storyTitle}`} data-sunrise="5">
-            It started with two.
-          </h3>
-          <p className={styles.paragraph} data-sunrise="5">
-            Two individuals. One shared ambition. ONE SUN ONE MOON was born from the belief that creativity has the
-            power to transform how businesses connect with the world. Together, we started this journey to bring ideas
-            to life, build meaningful brands and make great creative work accessible to businesses of every scale.
-          </p>
-          <p className={styles.statement} data-sunrise="6">
-            Different perspectives. Shared ambition. One creative journey.
-          </p>
-          <ButtonLink href="/about" arrow className={styles.cta} data-sunrise="6">
-            Get to know us
-          </ButtonLink>
         </div>
       </div>
     </SunriseReveal>

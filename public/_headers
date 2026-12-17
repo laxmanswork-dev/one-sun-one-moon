@@ -1,0 +1,5 @@
+# Cloudflare static-asset headers (https://developers.cloudflare.com/workers/static-assets/headers).
+# Next.js names these files by content hash, so they never change: browsers may keep them for a year
+# instead of re-checking each one on every visit (https://opennext.js.org/cloudflare/caching#static-assets-caching).
+/_next/static/*
+  Cache-Control: public,max-age=31536000,immutable

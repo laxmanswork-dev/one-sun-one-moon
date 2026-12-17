@@ -1,0 +1,248 @@
+/*
+ * The intro covers the whole screen above everything else, and only exists for this visit if the decision script set
+ * <html data-intro="play"> (or "still", for reduced motion) before paint. Otherwise it is never shown and its 3D scene
+ * never loads.
+ */
+.overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  background: #000;
+  color: var(--cream);
+  transition:
+    opacity 1.1s var(--ease-in-out),
+    background-color 1.4s var(--ease-in-out);
+}
+/* At the reveal the stage itself turns to Desert Cream: unseen behind the film, but the ground the brand stands on if
+   there is no film (no WebGL). */
+.overlay[data-phase='brand'],
+.overlay[data-phase='leaving'] {
+  background-color: var(--cream);
+}
+:global(html:is([data-intro='play'], [data-intro='still'])) .overlay {
+  display: block;
+}
+.overlay[data-phase='leaving'] {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.stage {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+/* The real-time 3D scene, faded up once its first frame is drawn. */
+.film {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 1.6s ease;
+}
+.overlay:not([data-phase='waiting']) .film {
+  opacity: 1;
+}
+/*
+ * The title, over the opening morning: heavy extended capitals in Desert Cream, the full stop in Sun Gold. Its words
+ * rise into place one after another as the shot opens, the full stop landing last; it holds, and lifts away at two
+ * seconds, as the day begins to race. Only transform and opacity move, which the compositor animates on its own: the
+ * huge type is drawn once, never again frame by frame over the film.
+ */
+.title {
+  position: absolute;
+  inset: 0 0 auto;
+  top: clamp(14%, 18vh, 22%);
+  margin: 0;
+  padding: 0 24px;
+  text-align: center;
+  font-family: var(--font-display);
+  font-variation-settings: 'wdth' 125;
+  font-weight: 900;
+  font-size: clamp(2rem, 0.9rem + 5.4vw, 6.4rem);
+  line-height: 0.92;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  color: var(--cream);
+  text-shadow:
+    0 0.02em 0.04em rgb(38 23 20 / 0.45),
+    0 0.1em 0.6em rgb(38 23 20 / 0.35);
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+.word {
+  display: inline-block;
+  white-space: pre;
+}
+.stop {
+  color: var(--gold);
+}
+.overlay[data-mode='play'][data-phase='film'] .title {
+  opacity: 1;
+  animation: departing 0.42s cubic-bezier(0.55, 0, 0.75, 0.4) 1.58s both;
+}
+.overlay[data-mode='play'][data-phase='film'] .word {
+  will-change: transform, opacity;
+  animation: rising 0.95s cubic-bezier(0.16, 0.8, 0.2, 1) calc(0.12s + var(--i) * 0.13s) both;
+}
+@keyframes rising {
+  from {
+    opacity: 0;
+    transform: translateY(0.42em) scale(1.08);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes departing {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-0.16em) scale(0.98);
+  }
+}
+/*
+ * For reduced motion, the title simply stands over the held frame: the Sun and the Moon aligned above the gateway. It
+ * stands lower there, over the dark stone of the crown, leaving the discs clear above it.
+ */
+.overlay[data-mode='still'] .title {
+  top: clamp(28%, 33vh, 38%);
+}
+/* On a tall screen the discs stand lower in the frame: the title goes above them, into the open sky. */
+@media (orientation: portrait) {
+  .overlay[data-mode='still'] .title {
+    top: 7%;
+  }
+}
+.overlay[data-mode='still'][data-phase='film'] .title {
+  opacity: 1;
+}
+
+/*
+ * The impact. The gateway's light builds over the screen as the camera rushes into the passage and is full the instant
+ * it arrives, white at its heart and Desert Cream at its edges, the page's own ground; the page is then clear through it. Its brightness is set frame by frame from the film's own clock (see IntroPlayer), so it has no
+ * transition of its own.
+ */
+.flash {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(120% 95% at 50% 52%, #fffaf0 0%, #fdf4e4 40%, var(--cream) 100%);
+  opacity: 0;
+  pointer-events: none;
+  will-change: opacity;
+}
+/* Behind the full flash the film is gone and the overlay turns clear: as the flash clears, the page is already there. */
+.overlay[data-phase='reveal'] {
+  background: transparent;
+  transition: none;
+  pointer-events: none;
+}
+.overlay[data-phase='reveal'] :is(.film, .vignette, .title) {
+  visibility: hidden;
+}
+.overlay:is([data-phase='impact'], [data-phase='reveal']) .skip {
+  visibility: hidden;
+}
+/* A soft cinematic vignette at the frame's edges; the film itself is untouched. */
+.vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(130% 110% at 50% 45%, transparent 58%, rgb(0 0 0 / 0.38));
+  pointer-events: none;
+  transition: opacity 1.4s var(--ease-in-out);
+}
+.overlay[data-phase='brand'] .vignette,
+.overlay[data-phase='leaving'] .vignette {
+  opacity: 0;
+}
+
+/*
+ * The brand reveal: as the storm clears to Desert Cream, a cream veil settles over the last of the dust and the mark
+ * and the line rise into it, the page's own ground, so stepping aside into the homepage is seamless.
+ */
+.brand {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: clamp(18px, 3vh, 32px);
+  padding: 24px;
+  text-align: center;
+  background: radial-gradient(70% 60% at 50% 50%, rgb(244 235 221 / 0.55), rgb(244 235 221 / 0.88));
+  opacity: 0;
+  transition: opacity 1.6s var(--ease-in-out);
+}
+.logo {
+  opacity: 0;
+  transform: translateY(16px);
+  transition:
+    opacity 1.2s var(--ease-out) 0.5s,
+    transform 1.6s var(--ease-out) 0.5s;
+}
+.tagline {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: clamp(0.78rem, 0.7rem + 0.4vw, 1rem);
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  opacity: 0;
+  transform: translateY(10px);
+  transition:
+    opacity 1.1s var(--ease-out) 1.3s,
+    transform 1.4s var(--ease-out) 1.3s;
+}
+.overlay[data-phase='brand'] .brand,
+.overlay[data-phase='leaving'] .brand {
+  opacity: 1;
+}
+.overlay[data-phase='brand'] :is(.logo, .tagline),
+.overlay[data-phase='leaving'] :is(.logo, .tagline) {
+  opacity: 1;
+  transform: none;
+}
+
+.skip {
+  position: absolute;
+  right: calc(20px + env(safe-area-inset-right));
+  bottom: calc(20px + env(safe-area-inset-bottom));
+  min-height: 44px;
+  padding: 10px 20px;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--cream);
+  /* No pill behind it: a soft shadow keeps the words legible over the brightest sky. */
+  text-shadow: 0 1px 6px rgb(0 0 0 / 0.55);
+  font-family: var(--font-sans);
+  font-size: 0.85rem;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  transition: color 0.3s;
+}
+.skip:hover {
+  color: var(--gold);
+}
+.skip:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 3px;
+}
+
+/* Never animated for those who prefer less motion: they see the still version, which cuts between its frames. */
+@media (prefers-reduced-motion: reduce) {
+  .overlay,
+  .film,
+  .flash,
+  .title,
+  .brand,
+  .logo,
+  .tagline {
+    transition: none;
+  }
+}

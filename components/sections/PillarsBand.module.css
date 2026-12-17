@@ -2,12 +2,33 @@
   /* Taller than a plain ticker: the panel's parallel lines need this height to stay distinct. */
   --h: clamp(76px, 62px + 2.9vw, 108px);
   --gap: clamp(18px, 2.2vw, 36px);
+  /* Sun Gold, aged: a little of the brand's espresso takes the brightness off without losing its warmth. */
+  --brass: color-mix(in srgb, var(--gold) 84%, var(--espresso));
   position: relative;
   z-index: 1;
   height: var(--h);
   overflow: hidden;
-  background: var(--blood);
+  /*
+   * A matte terracotta plaster panel rather than flat colour. The texture (--material-terracotta-band) carries the lit trowel relief, mineral grain, aggregate flecks and
+   * uneven pigment, and averages exactly the brand red. Over it, a few wide tonal drifts keep the tile from ever reading
+   * as a repeat, and the panel deepens a little towards the rails, as if set just below them. All of it is static
+   * background on the band, beneath the moving track's own layer, so it is painted once and never repainted while the
+   * ribbon glides.
+   */
+  background:
+    linear-gradient(to bottom, rgb(40 6 2 / 0.16), transparent 22%, transparent 78%, rgb(40 6 2 / 0.2)),
+    radial-gradient(70% 140% at 18% 30%, rgb(196 78 58 / 0.1), transparent 70%),
+    radial-gradient(60% 160% at 63% 80%, rgb(70 12 7 / 0.12), transparent 70%),
+    radial-gradient(55% 150% at 92% 20%, rgb(196 78 58 / 0.08), transparent 70%),
+    var(--material-terracotta-band) var(--blood);
   color: var(--cream);
+}
+/* Holds shared SVG definitions: takes no space and is never seen (not display: none, which some browsers would also
+   apply to the gradient). */
+.defs {
+  position: absolute;
+  width: 0;
+  height: 0;
 }
 /* Fixed double rails along both edges; the words and panels travel between them. */
 .band::before,
@@ -16,7 +37,9 @@
   position: absolute;
   inset-inline: 0;
   height: 5px;
-  border-block: 1px solid var(--gold);
+  border-block: 1px solid var(--brass);
+  /* Inlaid: each line throws a hairline of shadow into the plaster below it. */
+  box-shadow: 0 1px 0 rgb(40 6 2 / 0.32);
 }
 .band::before {
   top: 3px;
@@ -58,8 +81,12 @@
   width: auto;
   aspect-ratio: 1912 / 388;
   fill: none;
-  stroke: var(--gold);
+  /* Aged brass, lit from above: paler along the top of the panel, deeper along its foot (see the gradient in
+     PillarsBand). Falls back to the flat brass if the gradient is ever missing. */
+  stroke: url(#ribbon-brass) var(--brass);
   stroke-width: 0.7px;
+  /* A hairline of shadow under each engraved line gives it depth without any shine. */
+  filter: drop-shadow(0 0.6px 0 rgb(40 6 2 / 0.45));
 }
 .panel * {
   vector-effect: non-scaling-stroke;
@@ -74,7 +101,7 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .track {
-    animation: ribbon 75s linear infinite reverse;
+    animation: ribbon 37.5s linear infinite reverse;
     will-change: transform;
   }
   .band:hover .track {

@@ -1,98 +1,164 @@
 .section {
   --pad: clamp(56px, 12vw, 96px);
+  /* Stacked (mobile and tablet): words and portraits share one measure. */
+  --stack-measure: 600px;
   display: flex;
   align-items: center;
   padding-block: var(--pad);
+  /* The text's soft glow may reach past the viewport edge; it must never cause sideways scroll. */
+  overflow-x: clip;
 }
+/* Mobile and tablet: the words first, the two portraits underneath. */
 .grid {
   display: grid;
-  gap: clamp(28px, 6vw, 44px);
+  gap: clamp(40px, 8vw, 56px);
 }
+
+/*
+ * The text column. Eyebrow, headline and paragraph share one left edge and one
+ * measure. The column is its own container, so the headline can size itself
+ * from the column's width and never wrap.
+ */
+.copy {
+  position: relative;
+  isolation: isolate;
+  container-type: inline-size;
+  width: 100%;
+  max-width: var(--stack-measure);
+}
+/*
+ * A soft desert-cream glow behind the words, feathered to nothing at its
+ * edges, so the type holds when the video's sun passes behind it. No card,
+ * no edge.
+ */
+.copy::before {
+  content: '';
+  position: absolute;
+  inset: -14% -18% -14% -22%;
+  z-index: -1;
+  background: radial-gradient(closest-side, rgb(244 235 221 / 0.5), rgb(244 235 221 / 0.28) 55%, transparent);
+  pointer-events: none;
+}
+
+/* Eyebrow: small tracked serif caps, set quietly. */
+.kicker {
+  font-size: 0.8125rem;
+  letter-spacing: 0.28em;
+  line-height: 1.4;
+  color: color-mix(in srgb, var(--ink-muted) 70%, var(--ink));
+}
+
+/*
+ * The headline: one composition in two statements. The decision is set a
+ * touch larger than the beginning (1 : 0.88), close enough to read as one
+ * thought. Sizes come from the column's width (cqi): the longest line,
+ * "IT BEGAN WITH", spans the column, so no line ever wraps or overflows.
+ */
 .title {
-  margin-top: 12px;
-  font-size: clamp(3.6rem, 1.4rem + 11vw, 7rem);
+  --h: 16.9cqi;
+  display: grid;
+  justify-items: start;
+  margin-top: clamp(14px, 2.4vw, 20px);
+  font-variation-settings: 'wdth' 78;
+  letter-spacing: 0;
   white-space: nowrap;
 }
-/* Two identical frames, side by side at every width. */
+.began,
+.decided {
+  display: block;
+  line-height: 0.9;
+}
+/* The beginning, said in the brand's deep burnt red. */
+.began {
+  color: var(--blood);
+  font-size: calc(var(--h) * 0.88);
+}
+/* The decision, a beat later, in the site's heading fire (the global .fire-text, applied per line). */
+.decided {
+  margin-top: 0.32em;
+  font-size: var(--h);
+  transform-origin: 0 60%;
+}
+.line {
+  display: block;
+}
+
+/*
+ * Entrance, layered on the section's sunrise: the first statement rises (the
+ * shared sequence), then the decision lands with a short settle. Only where
+ * motion is welcome.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .section[data-sunrise-state='awake'] .decided[data-sunrise] {
+    animation: story-land 0.9s cubic-bezier(0.2, 0.9, 0.25, 1) 0.75s backwards;
+  }
+}
+@keyframes story-land {
+  from {
+    opacity: 0;
+    transform: scale(1.1);
+    filter: blur(6px);
+  }
+}
+
+/* The founders speaking: a comfortable reading size and measure, set dark enough to hold over the desert. */
+.paragraph {
+  max-width: 34em;
+  margin-top: clamp(24px, 5vw, 32px);
+  color: color-mix(in srgb, var(--ink-muted) 45%, var(--ink));
+  font-size: 1.125rem;
+  line-height: 1.65;
+  letter-spacing: 0;
+  text-wrap: pretty;
+}
+
+/* Two identical frames, side by side at every width: equal tracks, same aspect ratio, same caption. */
 .frames {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(12px, 2vw, 24px);
-}
-.story {
-  display: grid;
-  gap: 14px;
-  justify-items: start;
-  max-width: 38em;
-}
-.storyTitle {
-  font-size: var(--step-3);
-  line-height: 1;
-}
-.paragraph {
-  color: var(--ink-muted);
-  font-size: var(--step-1);
-  line-height: 1.6;
-}
-.statement {
-  color: var(--blood);
-  font-family: var(--font-serif);
-  font-size: var(--step-2);
-  font-style: italic;
-  line-height: 1.35;
-  text-wrap: balance;
-}
-.cta {
-  margin-top: 6px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  /* The frames run to their own edges, so this is the true space between them. */
+  gap: clamp(14px, 4vw, 26px);
+  width: 100%;
+  max-width: var(--stack-measure);
 }
 
-/* Desktop: everything shares one screen, so the type and frames scale with the viewport height as well as its width. */
+/*
+ * Desktop: two columns, 45 / 55. The columns keep their own heights; the text
+ * is centred on the portraits themselves (the captions below them are left out
+ * of the balance), so it sits at the frames' optical middle. Everything shares
+ * one screen, so type and frames also scale with the viewport height.
+ */
 @media (min-width: 1024px) {
   .section {
     --pad: clamp(24px, 4.5svh, 48px);
-    /* Room left for a frame once the header, padding and two-line caption are accounted for. */
-    --frame-h: calc(100svh - var(--header-h) - var(--pad) * 2 - 52px);
+    /* The captions under the portraits: name and role, plus the gap above them. */
+    --caption-h: 58px;
+    /* Room left for a frame once the header, padding and caption are accounted for. */
+    --frame-h: calc(100svh - var(--header-h) - var(--pad) * 2 - 56px);
     min-height: min(calc(100svh - var(--header-h)), 960px);
   }
   .grid {
-    grid-template-columns: minmax(0, 0.62fr) minmax(0, 1fr);
-    grid-template-rows: auto 1fr;
-    column-gap: clamp(40px, 4.5vw, 72px);
-    row-gap: clamp(16px, 3svh, 32px);
-    align-items: start;
+    grid-template-columns: minmax(0, 45fr) minmax(0, 55fr);
+    column-gap: clamp(48px, 5vw, 88px);
+    align-items: center;
   }
-  .headline {
-    grid-column: 1;
-    grid-row: 1;
-  }
-  .story {
-    grid-column: 1;
-    grid-row: 2;
-    align-self: start;
-    gap: clamp(8px, 1.4svh, 14px);
-  }
-  .frames {
-    grid-column: 2;
-    grid-row: 1 / span 2;
-    /* A frame is 352:550, so capping its width by that ratio stops it overflowing a short screen. */
-    grid-template-columns: repeat(2, minmax(0, calc(var(--frame-h) * 352 / 550)));
-    justify-content: end;
-    align-self: start;
+  .copy {
+    max-width: 560px;
+    margin-bottom: var(--caption-h);
   }
   .title {
-    margin-top: 8px;
-    font-size: clamp(3.6rem, min(7.2vw, 14.5svh), 6.6rem);
-  }
-  .storyTitle {
-    font-size: clamp(1.6rem, min(3vw, 5.2svh), 2.8rem);
+    /* Also capped by height, so a short screen still fits the whole section. */
+    --h: min(16.9cqi, 11.2svh);
+    margin-top: clamp(14px, 2.2svh, 22px);
   }
   .paragraph {
-    font-size: clamp(0.95rem, 2.05svh, 1.15rem);
-    line-height: 1.55;
+    margin-top: clamp(24px, 4.2svh, 40px);
+    font-size: clamp(1.0625rem, 2.1svh, 1.1875rem);
   }
-  .statement {
-    font-size: clamp(1.05rem, 2.7svh, 1.5rem);
+  .frames {
+    /* Each frame takes half the column, but never more than the screen's height allows (frames are 317:461). */
+    grid-template-columns: repeat(2, minmax(0, calc(var(--frame-h) * 317 / 461)));
+    justify-content: end;
+    max-width: none;
   }
 }

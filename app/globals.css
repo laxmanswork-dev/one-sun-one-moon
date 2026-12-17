@@ -16,10 +16,48 @@
   --sand: #ebdcc5;
   --dune: #d9bf9a;
   --ink: var(--espresso);
-  --ink-muted: #5c4a43; /* 7.4:1 on cream */
+  --ink-muted: #36261f; /* 13:1 on cream; holds over the desert video */
+  /* A soft Desert Cream halo for small type set straight over the video. */
+  /* Blood Orange deepened with Espresso: the red for small type over the video. */
+  --blood-deep: color-mix(in srgb, var(--blood) 45%, var(--espresso));
+  --halo: 0 0 10px rgba(244, 235, 221, 0.9), 0 0 3px rgba(244, 235, 221, 0.8);
   --line: rgba(38, 23, 20, 0.16);
   --line-strong: rgba(38, 23, 20, 0.32);
   --line-on-dark: rgba(244, 235, 221, 0.18);
+
+  /*
+   * Materials: matte plaster, limewash and mineral finishes for background surfaces, one per palette colour
+   * (textures in public/textures, made by brand-source/materials/generate.mjs). Each is a fine surface tile under a
+   * much larger, unrelated-size layer of pigment drift, so no repeat shows. They are for backgrounds only: never over
+   * photographs, video or type.
+   *
+   * The light and colour finishes are opaque tiles averaging exactly their colour; set them in the background
+   * shorthand with that colour, beneath any gradients:
+   *     background: var(--material-sand) var(--sand);
+   * The dark finish is a translucent overlay, laid over a dark colour or gradient:
+   *     background: var(--material-espresso), linear-gradient(...);
+   */
+  --material-cream:
+    url('/textures/cream-clouds-v2.webp') 0 0 / 2160px 1620px, url('/textures/cream-v2.webp') 0 0 / 512px 512px;
+  --material-sand:
+    url('/textures/sand-clouds-v2.webp') 0 0 / 1540px 1190px, url('/textures/sand-v2.webp') 0 0 / 512px 512px;
+  --material-ivory:
+    url('/textures/ivory-clouds-v2.webp') 0 0 / 1000px 800px, url('/textures/ivory-v2.webp') 0 0 / 384px 384px;
+  --material-sienna:
+    url('/textures/sienna-clouds-v2.webp') 0 0 / 1320px 1020px, url('/textures/sienna-v2.webp') 0 0 / 512px 512px;
+  --material-blood:
+    url('/textures/blood-clouds-v2.webp') 0 0 / 1320px 1020px, url('/textures/blood-v2.webp') 0 0 / 512px 512px;
+  --material-gold:
+    url('/textures/gold-clouds-v2.webp') 0 0 / 1320px 1020px, url('/textures/gold-v2.webp') 0 0 / 512px 512px;
+  --material-espresso:
+    url('/textures/espresso-clouds-v2.webp') 0 0 / 1540px 1190px,
+    url('/textures/espresso-light-v2.webp') 0 0 / 512px 512px, url('/textures/espresso-deep-v2.webp') 0 0 / 512px 512px;
+  /* Brushed clay plaster in Blood Orange, for the advertising poster. */
+  --material-blood-clay:
+    url('/textures/blood-clay-clouds-v2.webp') 0 0 / 1320px 1020px,
+    url('/textures/blood-clay-v2.webp') 0 0 / 768px 768px;
+  /* The manifesto ribbon's stronger trowelled terracotta (drawn at 2x; made by brand-source/terracotta). */
+  --material-terracotta-band: url('/textures/terracotta-band.webp') 0 50% / 768px 128px;
 
   /* The logo's fire gradient */
   --fire: radial-gradient(120% 140% at 50% 30%, #f3b64a 0%, #e48f2c 28%, #c85a26 55%, #8e241b 82%, #5c1712 100%);
@@ -75,10 +113,11 @@ html {
 }
 body {
   min-height: 100svh;
-  background-color: var(--cream);
-  background-image:
+  /* The site's ground: Desert Cream limewash, under its two soft washes of light. */
+  background:
     radial-gradient(120% 80% at 50% -10%, rgba(231, 165, 46, 0.1), transparent 60%),
-    radial-gradient(90% 60% at 100% 100%, rgba(185, 74, 36, 0.06), transparent 60%);
+    radial-gradient(90% 60% at 100% 100%, rgba(185, 74, 36, 0.06), transparent 60%),
+    var(--material-cream) var(--cream);
   color: var(--ink);
   font-family: var(--font-sans);
   font-size: var(--step-0);

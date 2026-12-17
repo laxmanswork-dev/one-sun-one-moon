@@ -39,6 +39,15 @@ export const legalNav = [
   { href: '/terms', label: 'Terms of Service' },
 ] as const
 
+/**
+ * The floating call and WhatsApp buttons on every page. Numbers confirmed by the business owner (India, +91), so these
+ * are set here rather than left to the environment.
+ */
+export const quickContact = {
+  call: { number: '+919342027447', href: 'tel:+919342027447' },
+  whatsapp: { number: '+919787304869', href: 'https://wa.me/919787304869' },
+} as const
+
 /** Public contact channels — each is null until configured. */
 export function getPublicContact() {
   const whatsapp = clean(process.env.PUBLIC_WHATSAPP_NUMBER)?.replace(/\D/g, '') || null

@@ -148,7 +148,8 @@ function FilmCopy({ decorative = false }: { decorative?: boolean }) {
 export function FilmStrip() {
   return (
     <FilmReel>
-      <div className={styles.strip}>
+      {/* Focusable so keyboard users can scroll the strip with the arrow keys. */}
+      <div className={styles.strip} tabIndex={0} role="region" aria-label="The five stages of a film, scrollable">
         <div className={styles.track}>
           <FilmCopy />
           <FilmCopy decorative />

@@ -16,7 +16,7 @@ export const metadata: Metadata = pageMetadata({
 })
 
 const nextSteps = [
-  'We read your enquiry and reply by email, usually with a few questions.',
+  'We read your enquiry and reply on WhatsApp, usually with a few questions.',
   'A short call to understand your business, goals and timeline.',
   'A clear written proposal: scope, deliverables, timeline and cost.',
 ]
@@ -94,7 +94,7 @@ export default function ContactPage() {
                 )}
               </p>
             )}
-            <ContactForm fallbackEmail={contact.email} />
+            <ContactForm />
           </div>
         </div>
       </section>

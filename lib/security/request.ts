@@ -1,6 +1,16 @@
-/** Best-effort client IP from proxy headers (the host sets these; never trust them for auth). */
+/**
+ * Client IP for rate limiting.
+ *
+ * On Cloudflare, CF-Connecting-IP is set by the edge and cannot be supplied by the visitor.
+ * X-Forwarded-For can: Cloudflare appends the real address to whatever the client sent, so its
+ * first entry is attacker-controlled and would hand every forged value a fresh rate-limit
+ * allowance. Without CF-Connecting-IP (other hosts, local dev) the last X-Forwarded-For entry is
+ * the one the nearest proxy added. Never trust any of these for authentication.
+ */
 export function clientIp(headers: Headers): string {
-  const forwarded = headers.get('x-forwarded-for')?.split(',')[0]?.trim()
+  const cloudflare = headers.get('cf-connecting-ip')?.trim()
+  if (cloudflare) return cloudflare
+  const forwarded = headers.get('x-forwarded-for')?.split(',').at(-1)?.trim()
   return forwarded || headers.get('x-real-ip')?.trim() || 'unknown'
 }
 
