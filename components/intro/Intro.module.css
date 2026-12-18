@@ -152,9 +152,6 @@
 .overlay[data-phase='reveal'] :is(.film, .vignette, .title) {
   visibility: hidden;
 }
-.overlay:is([data-phase='impact'], [data-phase='reveal']) .skip {
-  visibility: hidden;
-}
 /* A soft cinematic vignette at the frame's edges; the film itself is untouched. */
 .vignette {
   position: absolute;
@@ -261,32 +258,6 @@
 .overlay[data-phase='leaving'] :is(.logo, .tagline) {
   opacity: 1;
   transform: none;
-}
-
-.skip {
-  position: absolute;
-  right: calc(20px + env(safe-area-inset-right));
-  bottom: calc(20px + env(safe-area-inset-bottom));
-  min-height: 44px;
-  padding: 10px 20px;
-  border: 0;
-  border-radius: 4px;
-  background: none;
-  color: var(--cream);
-  /* No pill behind it: a soft shadow keeps the words legible over the brightest sky. */
-  text-shadow: 0 1px 6px rgb(0 0 0 / 0.55);
-  font-family: var(--font-sans);
-  font-size: 0.85rem;
-  letter-spacing: 0.08em;
-  cursor: pointer;
-  transition: color 0.3s;
-}
-.skip:hover {
-  color: var(--gold);
-}
-.skip:focus-visible {
-  outline: 3px solid var(--gold);
-  outline-offset: 3px;
 }
 
 /* Never animated for those who prefer less motion: they see the still version, which cuts between its frames. */

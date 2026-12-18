@@ -45,14 +45,12 @@ type Scene = { Film: ComponentType<DesertSceneProps>; quality: Quality; still?: 
  *
  * The overlay is in the server markup but hidden unless <html data-intro> was set before paint (see Intro). The 3D
  * code is only loaded when the intro actually plays, so returning visitors never download it. Progress lives on the
- * DOM as data-phase, so nothing re-renders while the film plays. It can be skipped at any moment, with the button or
- * Escape.
+ * DOM as data-phase, so nothing re-renders while the film plays. There is no skip button, but
+ * Escape still ends it at any moment.
  */
 export function IntroPlayer() {
   const rootRef = useRef<HTMLDivElement>(null)
-  const skipRef = useRef<HTMLButtonElement>(null)
   const startedAt = useRef(0)
-  const skip = useRef<() => void>(() => {})
   const ready = useRef<() => void>(() => {})
   const frame = useRef<(t: number) => void>(() => {})
   const failed = useRef<() => void>(() => {})
@@ -163,13 +161,10 @@ export function IntroPlayer() {
       later(intro.endAt * 1000 + 500, end)
     }
     failed.current = () => active && reveal()
-    skip.current = () => finish(true)
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') finish(true)
     }
     window.addEventListener('keydown', onKey)
-    // Keyboard users land on Skip; the ring only shows once they use the keyboard.
-    skipRef.current?.focus({ preventScroll: true, focusVisible: false } as FocusOptions)
 
     const small = window.matchMedia('(max-width: 767px), (pointer: coarse)').matches
     if (!webglAvailable()) {
@@ -238,10 +233,6 @@ export function IntroPlayer() {
           <p className={styles.tagline}>{intro.tagline}</p>
         </div>
       </div>
-
-      <button ref={skipRef} type="button" className={styles.skip} onClick={() => skip.current()}>
-        Skip intro
-      </button>
     </div>
   )
 }
